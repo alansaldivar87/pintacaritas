@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Pintacaritas.WebApi.Catalog;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,11 +50,25 @@ app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapGet("/api/ping", () => Results.Ok(new
 {
     service = "pintacaritas-api",
-    sprint = 0,
+    sprint = 1,
     status = "ok",
     timestamp = DateTimeOffset.UtcNow,
 }));
 
+app.MapGet("/api/catalog/products", (string? category) =>
+{
+    IReadOnlyList<Product> items = CatalogSeed.Products;
+    if (!string.IsNullOrWhiteSpace(category))
+    {
+        items = [.. items.Where(p => p.Category.Equals(category, StringComparison.OrdinalIgnoreCase))];
+    }
+    return Results.Ok(new { items, total = items.Count });
+});
+
+app.MapGet("/api/catalog/categories", () => Results.Ok(CatalogSeed.Categories));
+
 app.Run();
+
+public partial class Program;
 
 public partial class Program;

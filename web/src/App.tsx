@@ -1,26 +1,27 @@
-import { PaletteHero } from './shared/ui/PaletteHero';
+import { CartButton } from './features/cart/CartButton';
+import { CartDrawer } from './features/cart/CartDrawer';
+import { CatalogPage } from './features/catalog/CatalogPage';
 
 export default function App() {
   return (
-    <main className="min-h-screen px-6 py-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-10">
-          <h1 className="text-5xl font-bold text-pinta-600">Pintacaritas</h1>
-          <p className="mt-2 text-lg text-pinta-900/80">
-            Pinturas, eventos, y cotizaciones inteligentes para artistas faciales.
-          </p>
-        </header>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 border-b border-pinta-200 bg-pinta-50/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <div>
+            <h1 className="text-3xl font-bold text-pinta-600">Pintacaritas</h1>
+            <p className="text-xs text-pinta-900/60">
+              Pinturas, eventos y cotizaciones AI para artistas faciales.
+            </p>
+          </div>
+          <CartButton />
+        </div>
+      </header>
 
-        <PaletteHero />
+      <main className="mx-auto max-w-6xl px-6 py-8">
+        <CatalogPage />
+      </main>
 
-        <section className="mt-10 rounded-2xl bg-white p-6 shadow">
-          <h2 className="mb-2 text-2xl">Sprint 0 listo</h2>
-          <p>
-            Backend .NET 9 (SharedKernel + Architecture tests), Postgres + Seq via Docker, CI en GitHub Actions, y este
-            frontend Vite + React + Tailwind + TanStack Query. Catálogo llega en Sprint 1.
-          </p>
-        </section>
-      </div>
-    </main>
+      <CartDrawer />
+    </div>
   );
 }
