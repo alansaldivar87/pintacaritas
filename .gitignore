@@ -486,6 +486,7 @@ $RECYCLE.BIN/
 # Frontend / Node
 web/node_modules/
 web/dist/
+*.tsbuildinfo
 web/.vite/
 web/coverage/
 web/playwright-report/
