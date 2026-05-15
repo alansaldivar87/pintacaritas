@@ -1,0 +1,98 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release -warnaserror
+
+      - name: Test + coverage
+        run: >-
+          dotnet test --no-build --configuration Release
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+          --logger "trx;LogFileName=test-results.trx"
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
+
+      - name: Coverage gate (Domain >= 90, Application >= 85)
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path ./TestResults -Recurse -Filter coverage.cobertura.xml
+          $failed = $false
+          foreach ($f in $files) {
+            [xml]$xml = Get-Content $f.FullName
+            $line = [math]::Round([double]$xml.coverage.'line-rate' * 100, 2)
+            $branch = [math]::Round([double]$xml.coverage.'branch-rate' * 100, 2)
+            $assembly = ($f.Directory.Parent.Name)
+            Write-Host "$assembly  line=$line%  branch=$branch%"
+            $isDomain = $assembly -like '*SharedKernel*' -or $assembly -like '*.Domain.*'
+            $isApp    = $assembly -like '*.Application.*'
+            if ($isDomain -and $line -lt 90) { Write-Error "$assembly line coverage $line% < 90"; $failed = $true }
+            if ($isApp    -and $line -lt 85) { Write-Error "$assembly line coverage $line% < 85"; $failed = $true }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ./TestResults/**/coverage.cobertura.xml
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: ./TestResults/**/*.trx
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Typecheck
+        run: npm run typecheck --if-present
+
+      - name: Test
+        run: npm test --if-present -- --run
