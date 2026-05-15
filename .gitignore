@@ -496,3 +496,9 @@ dist/
 .env
 .env.local
 .env.*.local
+# IDE harness / agent artifacts
+.claude/
+.agents/
+.mcp.json
+skills-lock.json
+ONBOARDING.md
