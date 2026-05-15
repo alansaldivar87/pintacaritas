@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pintacaritas.SharedKernel\Pintacaritas.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

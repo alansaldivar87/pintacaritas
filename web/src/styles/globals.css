@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --pinta-50:  255 247 237;
+    --pinta-100: 255 237 213;
+    --pinta-200: 254 215 170;
+    --pinta-500: 249 115  22;
+    --pinta-600: 234  88  12;
+    --pinta-900: 124  45  18;
+
+    --fiesta-rojo:     239  68  68;
+    --fiesta-naranja:  249 115  22;
+    --fiesta-amarillo: 250 204  21;
+    --fiesta-verde:     34 197  94;
+    --fiesta-azul:      59 130 246;
+    --fiesta-morado:   168  85 247;
+    --fiesta-rosa:     236  72 153;
+  }
+
+  body {
+    @apply bg-pinta-50 text-pinta-900 font-body antialiased;
+  }
+
+  h1, h2, h3 {
+    @apply font-display;
+  }
+}
